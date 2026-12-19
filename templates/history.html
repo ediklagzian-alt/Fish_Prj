@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}История расчётов — Fish Activity{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">СОХРАНЁННЫЕ РЕЗУЛЬТАТЫ</p>
+  <h1>История расчётов</h1>
+  <p class="muted">Последние 50 общих и индивидуальных расчётов.</p>
+</section>
+{% if records %}
+<div class="table-wrap panel"><table>
+  <thead><tr><th>Дата и время</th><th>Местоположение</th><th>Тип расчёта</th><th>Оценка</th></tr></thead>
+  <tbody>
+  {% for item in records %}
+    <tr>
+      <td>{{ item.record.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+      <td>{{ item.city_name }}</td>
+      <td>{{ item.kind_label }}</td>
+      <td><strong>{{ item.record.activity_score }}/100</strong></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="panel empty-state"><h2>История пока пуста</h2><p class="muted">После первого расчёта результат появится здесь.</p><a class="button primary" href="{{ url_for('main.index') }}">Выполнить расчёт</a></div>
+{% endif %}
+{% endblock %}

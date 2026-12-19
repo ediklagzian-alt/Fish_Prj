@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Fish Activity — анализ условий{% endblock %}
+{% block content %}
+<section class="intro">
+  <p class="eyebrow">ВЕБ-СЕРВИС АНАЛИЗА УСЛОВИЙ ДЛЯ РЫБАЛКИ</p>
+  <h1>Узнайте, насколько благоприятны условия для рыбалки</h1>
+  <p class="muted">Укажите город или координаты. Сервис получит погоду и рассчитает общую оценку, а затем покажет ориентировочную активность десяти видов рыб.</p>
+</section>
+<section class="panel form-panel">
+  <h2>Местоположение</h2>
+  <form action="{{ url_for('analysis.analyze') }}" method="post" id="location-form">
+    <div class="field-tabs" role="group" aria-label="Способ указания местоположения">
+      <label class="tab-option"><input type="radio" name="location_mode" value="city" checked> По городу</label>
+      <label class="tab-option"><input type="radio" name="location_mode" value="coordinates"> По координатам</label>
+    </div>
+    <div id="city-fields" class="form-grid">
+      <label>Город
+        <input type="text" name="city" placeholder="Например, Самара" autocomplete="address-level2">
+      </label>
+      <label>Регион (необязательно)
+        <input type="text" name="region" placeholder="Например, Самарская область">
+      </label>
+      <label>Код страны (необязательно)
+        <input type="text" name="country_code" maxlength="2" placeholder="RU">
+      </label>
+    </div>
+    <div id="coordinate-fields" class="form-grid hidden">
+      <label>Широта
+        <input type="number" name="latitude" step="any" min="-90" max="90" placeholder="53.20">
+      </label>
+      <label>Долгота
+        <input type="number" name="longitude" step="any" min="-180" max="180" placeholder="50.15">
+      </label>
+    </div>
+    <button class="button primary" type="submit">Рассчитать активность</button>
+  </form>
+</section>
+<section class="info-grid">
+  <article class="info-card">
+    <h3>Общая активность</h3>
+    <p>Оценка погодных и сезонных условий без привязки к определённому виду рыбы.</p>
+  </article>
+  <article class="info-card">
+    <h3>10 видов рыб</h3>
+    <p>Отдельные оценки для карася, щуки, окуня, судака и других распространённых видов.</p>
+  </article>
+  <article class="info-card">
+    <h3>Рекомендации</h3>
+    <p>Справочные приманки, способы и подходящее время ловли для выбранного вида.</p>
+  </article>
+</section>
+<p class="disclaimer">Результаты являются ориентировочными и не гарантируют улов. Они не заменяют сведения о температуре воды, типе водоёма, глубине, течении и местных правилах рыболовства.</p>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}

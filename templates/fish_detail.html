@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ species.name }} — Fish Activity{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">ПРОГНОЗ ПО ВИДУ РЫБЫ</p>
+  <h1>{{ species.name }}</h1>
+  {% if species.latin_name %}<p class="muted italic">{{ species.latin_name }}</p>{% endif %}
+  <p class="muted">{{ location.name }} · {{ "%.4f"|format(location.latitude) }}, {{ "%.4f"|format(location.longitude) }}</p>
+</section>
+{% if forecast_warning %}<div class="flash flash-warning">{{ forecast_warning }}</div>{% endif %}
+<section class="score-panel">
+  <div>
+    <p class="eyebrow">ОРИЕНТИРОВОЧНАЯ АКТИВНОСТЬ</p>
+    <div class="score-number">{{ result.score }}<span>/100</span></div>
+    <h2>{{ result.label }}</h2>
+  </div>
+  <div class="weather-summary">
+    <div><span>Температура воздуха</span><strong>{{ current.temperature }} °C</strong></div>
+    <div><span>Давление</span><strong>{{ current.pressure }} гПа</strong></div>
+    <div><span>Ветер</span><strong>{{ current.wind_speed }} м/с</strong></div>
+    <div><span>Осадки</span><strong>{{ current.rain_1h or 0 }} мм</strong></div>
+  </div>
+</section>
+<section class="panel">
+  <h2>Факторы расчёта</h2>
+  <div class="factor-list">
+    {% for factor in result.factors %}
+    <div class="factor-row">
+      <div class="factor-top"><strong>{{ factor.name }}</strong><span>{{ factor.score }}/100 · вес {{ factor.weight }}%</span></div>
+      <div class="progress"><span style="width: {{ factor.score }}%"></span></div>
+      <p class="muted small">{{ factor.description }}</p>
+      {% if factor.status %}<p class="small"><strong>{{ factor.status }}</strong></p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+<section class="panel">
+  <h2>Рекомендации</h2>
+  <div class="recommendation-grid">
+    <div><h3>Приманки и насадки</h3>{% if recommendations.preferred_baits %}<ul>{% for bait in recommendations.preferred_baits %}<li>{{ bait }}</li>{% endfor %}</ul>{% else %}<p class="muted">Нет данных.</p>{% endif %}</div>
+    <div><h3>Подходящее время</h3>{% if recommendations.best_times %}<ul>{% for time in recommendations.best_times %}<li>{{ time }}</li>{% endfor %}</ul>{% else %}<p class="muted">Нет данных.</p>{% endif %}</div>
+    <div><h3>Способы ловли</h3>{% if recommendations.methods %}<ul>{% for method in recommendations.methods %}<li>{{ method }}</li>{% endfor %}</ul>{% else %}<p class="muted">Нет данных.</p>{% endif %}</div>
+    <div><h3>Сезонные особенности</h3>{% if recommendations.seasonal_notes %}<ul>{% for note in recommendations.seasonal_notes %}<li>{{ note }}</li>{% endfor %}</ul>{% else %}<p class="muted">Нет данных.</p>{% endif %}</div>
+  </div>
+  <p class="disclaimer">{{ recommendations.spawning_note }}</p>
+  <p class="disclaimer">{{ recommendations.general_note }}</p>
+</section>
+<section class="panel">
+  <h2>Ограничения прогноза</h2>
+  {% for note in result.notes %}<p class="muted small">{{ note }}</p>{% endfor %}
+  {% if species_profile_confidence %}<p class="muted small">Достоверность профиля: {{ species_profile_confidence }}</p>{% endif %}
+  {% if species_profile_source %}<p class="muted small">Источник и статус данных: {{ species_profile_source }}</p>{% endif %}
+</section>
+<a class="button secondary" href="{{ url_for('main.index') }}">Новый расчёт</a>
+{% endblock %}

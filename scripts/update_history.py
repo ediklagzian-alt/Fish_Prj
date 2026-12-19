@@ -17,8 +17,11 @@ def update_history():
 
         inspector = inspect(db.engine)
 
+        # Проверяем существование таблицы
         if inspector.has_table("activity_history"):
 
+            # Проверяем количество записей через обычный SQL,
+            # не используя ORM со старой структурой таблицы
             count = db.session.execute(
                 text("SELECT COUNT(*) FROM activity_history")
             ).scalar_one()

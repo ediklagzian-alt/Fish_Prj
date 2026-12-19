@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Результат анализа — Fish Activity{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">РЕЗУЛЬТАТ АНАЛИЗА</p>
+  <h1>{{ location.name }}</h1>
+  <p class="muted">{% if location.region %}{{ location.region }} · {% endif %}{{ "%.4f"|format(location.latitude) }}, {{ "%.4f"|format(location.longitude) }}</p>
+</section>
+{% if forecast_warning %}<div class="flash flash-warning">{{ forecast_warning }}</div>{% endif %}
+<section class="score-panel">
+  <div>
+    <p class="eyebrow">ОБЩАЯ АКТИВНОСТЬ</p>
+    <div class="score-number">{{ general.score }}<span>/100</span></div>
+    <h2>{{ general.label }}</h2>
+    <p class="muted">Общая оценка условий без привязки к конкретному виду рыбы.</p>
+  </div>
+  <div class="weather-summary">
+    <div><span>Температура воздуха</span><strong>{{ current.temperature if current.temperature is not none else '—' }} °C</strong></div>
+    <div><span>Давление</span><strong>{{ current.pressure if current.pressure is not none else '—' }} гПа</strong></div>
+    <div><span>Ветер</span><strong>{{ current.wind_speed if current.wind_speed is not none else '—' }} м/с</strong></div>
+    <div><span>Влажность</span><strong>{{ current.humidity if current.humidity is not none else '—' }}%</strong></div>
+  </div>
+</section>
+<section class="panel">
+  <h2>Что повлияло на общую оценку</h2>
+  <div class="factor-list">
+    {% for factor in general.factors %}
+    <div class="factor-row">
+      <div class="factor-top"><strong>{{ factor.name }}</strong><span>{{ factor.score }}/100 · вес {{ factor.weight }}%</span></div>
+      <div class="progress"><span style="width: {{ factor.score }}%"></span></div>
+      <p class="muted small">{{ factor.description }}</p>
+      {% if factor.components %}
+        <div class="subfactor-list">
+          {% for part in factor.components %}
+          <div class="subfactor"><span>{{ part.name }}</span><span>{{ part.score }}/100</span></div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+<section class="section-heading">
+  <div><p class="eyebrow">ИНДИВИДУАЛЬНЫЕ ПРОГНОЗЫ</p><h2>Активность по видам рыб</h2></div>
+  <p class="muted">Нажмите на вид, чтобы открыть рекомендации.</p>
+</section>
+<div class="fish-grid">
+  {% for item in fish_results %}
+  <a class="fish-card" href="{{ url_for('analysis.fish_detail', species_id=item.fish.id, lat=location.latitude, lon=location.longitude, location_name=location.name, city_id=location.city_id or '') }}">
+    <div class="fish-card-top"><h3>{{ item.fish.name }}</h3><span class="fish-score">{{ item.result.score }}/100</span></div>
+    <div class="progress"><span style="width: {{ item.result.score }}%"></span></div>
+    <p class="muted small">{{ item.result.label }}</p>
+    <span class="text-link">Подробнее о ловле →</span>
+  </a>
+  {% endfor %}
+</div>
+{% if forecast_items %}
+<section class="panel">
+  <h2>Ближайшие точки прогноза</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Время (UTC)</th><th>Температура</th><th>Давление</th><th>Ветер</th><th>Осадки</th></tr></thead>
+    <tbody>
+    {% for item in forecast_items %}
+      <tr><td>{{ item.datetime_utc|replace('T', ' ')|replace('+00:00', '') }}</td><td>{{ item.temperature }} °C</td><td>{{ item.pressure }} гПа</td><td>{{ item.wind_speed }} м/с</td><td>{{ ((item.probability_of_precipitation or 0) * 100)|round|int }}%</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endif %}
+<section class="notice-list">
+  {% for note in general.notes %}<p class="disclaimer">{{ note }}</p>{% endfor %}
+</section>
+<a class="button secondary" href="{{ url_for('main.index') }}">Новый расчёт</a>
+{% endblock %}
